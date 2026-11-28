@@ -22,6 +22,9 @@ using UnityEngine.TestTools;
 
 // 9. Does a prologue act performing a sibling act not fail the entire chain?
 
+// 10. Does retrying a prologue in the middle of a chain leave prologues that are not its own unaffected?
+// 11. Do completed prologues stay unaffected when their epilogues are aborted or retried?
+
 
 public class ActPrologueEdgeTests
 {
@@ -463,6 +466,99 @@ public class ActPrologueEdgeTests
         Utilities.AssertChainCleared(mainAct);
 
 
+        yield return null;
+    }
+
+
+    [UnityTest]
+    public IEnumerator PrologueRetryIsolatedFromOthers()  // 10
+    {
+        // Prerequisites
+        var theater = new GameObject("Theater").AddComponent<Theater>();
+        var a = new ManualFinishAct();
+        var b = new ManualFinishAct();
+        var c = new ManualFinishAct();
+        var x = new ManualFinishAct();
+        var head = new ManualFinishAct();
+        a.Init("A", theater);
+        b.Init("B", theater);
+        c.Init("C", theater);
+        x.Init("X", theater);
+        head.Init("Head", theater);
+        b.prologue = (act) => new List<List<Act>> { new() { x } };
+        head.prologue = (act) => new List<List<Act>> { new() { a }, new() { b }, new() { c } };
+
+
+        // Perform Act
+        head.Perform();
+        a.ManualFinish();
+        b.Retry();
+
+
+        // Assertions
+        Assert.AreEqual(1, a.GetPerformCount(), $"A was re-performed by retrying B, count {a.GetPerformCount()}");
+        Assert.AreEqual(Act.Outcome.Success, a.GetOutcome(), $"A outcome changed by retrying B, outcome {a.GetOutcome()}");
+        Assert.AreEqual(1, c.GetPerformCount(), $"C was re-performed by retrying B, count {c.GetPerformCount()}");
+        Assert.AreEqual(Act.Status.Prologuing, c.GetStatus(), $"C status changed by retrying B, status {c.GetStatus()}");
+        Assert.AreEqual(2, x.GetPerformCount(), $"Own prologue X was not re-performed, count {x.GetPerformCount()}");
+        Assert.AreEqual(2, b.GetPerformCount(), $"B was not retried, count {b.GetPerformCount()}");
+        Assert.IsTrue(head.IsPerforming(), "Head should still be performing");
+
+
+        // Complete chain
+        x.ManualFinish();
+        b.ManualFinish();
+        c.ManualFinish();
+        head.ManualFinish();
+        Assert.AreEqual(Act.Outcome.Success, head.GetOutcome(), $"Head did not succeed, outcome {head.GetOutcome()}");
+        Assert.AreEqual(1, a.GetPerformCount(), $"A was re-performed after chain completion, count {a.GetPerformCount()}");
+
+
+        UnityEngine.Object.Destroy(theater.gameObject);
+        yield return null;
+    }
+    [UnityTest]
+    public IEnumerator CompletedPrologueIgnoresEpilogues()  // 11
+    {
+        // Prerequisites
+        var theater = new GameObject("Theater").AddComponent<Theater>();
+        var a = new ManualFinishAct();
+        var b = new ManualFinishAct();
+        var c = new ManualFinishAct();
+        var head = new ManualFinishAct();
+        a.Init("A", theater);
+        b.Init("B", theater);
+        c.Init("C", theater);
+        head.Init("Head", theater);
+        head.prologue = (act) => new List<List<Act>> { new() { a }, new() { b }, new() { c } };
+
+
+        // Perform Act
+        head.Perform();
+        a.ManualFinish();
+        Assert.IsTrue(!a.IsPerforming(), "A should have completed");
+
+
+        // Retry epilogue
+        {
+            b.Retry();
+            Assert.AreEqual(1, a.GetPerformCount(), $"A was re-performed by epilogue retry, count {a.GetPerformCount()}");
+            Assert.AreEqual(Act.Outcome.Success, a.GetOutcome(), $"A outcome changed by epilogue retry, outcome {a.GetOutcome()}");
+            Assert.IsTrue(!a.IsPerforming(), "A should not be performing after epilogue retry");
+        }
+
+
+        // Abort epilogue
+        {
+            b.Abort();
+            Assert.AreEqual(Act.Outcome.Interrupted, head.GetOutcome(), $"Head should be interrupted, outcome {head.GetOutcome()}");
+            Assert.AreEqual(1, a.GetPerformCount(), $"A was re-performed by epilogue abort, count {a.GetPerformCount()}");
+            Assert.AreEqual(Act.Outcome.Success, a.GetOutcome(), $"A outcome changed by epilogue abort, outcome {a.GetOutcome()}");
+            Assert.IsTrue(!a.IsPerforming(), "A should not be performing after epilogue abort");
+        }
+
+
+        UnityEngine.Object.Destroy(theater.gameObject);
         yield return null;
     }
 }
