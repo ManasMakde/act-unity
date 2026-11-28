@@ -31,6 +31,10 @@ public class ShooterSpider : MonoBehaviour, IDamageable
     [SerializeField] DamageAct damageAct = new();
 
 
+    // Private
+    private bool _toUpdateAnimation = false;
+
+
     // Static Methods
     public static Vector3[] GetCameraCornersOnGround(Camera camera)  // Ground = x-y plane
     {
@@ -143,6 +147,16 @@ public class ShooterSpider : MonoBehaviour, IDamageable
 
 
     // Override Properties
+    void Update()
+    {
+        if (!_toUpdateAnimation)
+        {
+            return;
+        }
+
+        _toUpdateAnimation = false;
+        UpdateAnimation();
+    }
     void Start()
     {
         // Get Player
@@ -167,8 +181,8 @@ public class ShooterSpider : MonoBehaviour, IDamageable
 
         // Setup Acts
         theater = GetComponent<Theater>();
-        theater.OnActStatusChange += (Theater theater, Act act) => { UpdateAnimation(); };
-
+        theater.OnActStatusChange += (Theater theater, Act act) => { _toUpdateAnimation = true; };
+        
         liveAct.prologue += (Act act) =>
         {
             // Set random location to wander & look towards

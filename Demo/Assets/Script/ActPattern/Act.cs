@@ -91,9 +91,9 @@ public class Act
 	public event Action<Act /* act */, bool /* newIsEnabled */> OnEnableChanged;
 	public event Action<Act /* act */, Act /* blockingAct */, BlockType /* blockType */, bool /* didBlock */> OnBlockChanged;
 
-	[NonSerialized] public Func<Act, bool> condition = null;
-	[NonSerialized] public Func<Act, List<List<Act>>> prologue = null;
-	[NonSerialized] public Func<Act, Dictionary<Act, BlockType>> block = null;
+	public Func<Act, bool> condition = null;
+	public Func<Act, List<List<Act>>> prologue = null;
+	public Func<Act, Dictionary<Act, BlockType>> block = null;
 	public bool isVerbose = false;
 
 	public void Init(string newName = "", Theater newTheater = null)
@@ -338,9 +338,9 @@ public class Act
 
 
 	// Protected
-	[NonSerialized] protected string _name = "";
-	[NonSerialized] protected bool _canReperform = false;
-	[NonSerialized] protected TickFlags _tickFlags = TickFlags.None;
+	protected string _name = "";
+	protected bool _canReperform = false;
+	protected TickFlags _tickFlags = TickFlags.None;
 
 	protected virtual void Setup()
 	{
@@ -496,38 +496,38 @@ public class Act
 
 
 	// Private
-	[NonSerialized] private Theater _theater = null;
-	[NonSerialized] private Status _status = Status.None;
-	[NonSerialized] private Status _prevStatus = Status.None;
-	[NonSerialized] private Outcome _outcome = Outcome.None;
+	private Theater _theater = null;
+	private Status _status = Status.None;
+	private Status _prevStatus = Status.None;
+	private Outcome _outcome = Outcome.None;
 
-	[NonSerialized] private string _initName;
-	[NonSerialized] private Theater _initTheater;
-	[NonSerialized] private bool _hasInitialized = false;
-	[NonSerialized] private bool _isEnabled = true;
-	[NonSerialized] private bool _isRetrying = false;
+	private string _initName;
+	private Theater _initTheater;
+	private bool _hasInitialized = false;
+	private bool _isEnabled = true;
+	private bool _isRetrying = false;
 
-	[NonSerialized] private Dictionary<Act, BlockType> _actsToBlock = null;
-	[NonSerialized] private HashSet<Act> _blockedByActs = new();
+	private Dictionary<Act, BlockType> _actsToBlock = null;
+	private HashSet<Act> _blockedByActs = new();
 
-	[NonSerialized] private Dictionary<Act /* headAct */, bool /* didComplete */> _requestedBy = new();
-	[NonSerialized] private Dictionary<Act /* headAct */, List<Act>> _prologueGroups = new();
-	[NonSerialized] private Dictionary<Act /* headAct */, List<Act>> _epilogueGroups = new();
+	private Dictionary<Act /* headAct */, bool /* didComplete */> _requestedBy = new();
+	private Dictionary<Act /* headAct */, List<Act>> _prologueGroups = new();
+	private Dictionary<Act /* headAct */, List<Act>> _epilogueGroups = new();
 	[NonSerialized] private List<Act> _continueEpilogues = new();
-	[NonSerialized] private Dictionary<Act, Outcome> _epilogueOutcomes = new();
+	private Dictionary<Act, Outcome> _epilogueOutcomes = new();
 
 	[NonSerialized] private bool _hasModRequest = false;
 	[NonSerialized] private bool _hasModPrologues = false;
 
-	[NonSerialized] private int _performCount = 0;
-	[NonSerialized] private int _tickCount = 0;
-	[NonSerialized] private int _physicsTickCount = 0;
-	[NonSerialized] private int _lateTickCount = 0;
+	private int _performCount = 0;
+	private int _tickCount = 0;
+	private int _physicsTickCount = 0;
+	private int _lateTickCount = 0;
 
-	[NonSerialized] private int _lifetimePerformCount = 0;
-	[NonSerialized] private int _lifetimeTickCount = 0;
-	[NonSerialized] private int _lifetimePhysicsTickCount = 0;
-	[NonSerialized] private int _lifetimeLateTickCount = 0;
+	private int _lifetimePerformCount = 0;
+	private int _lifetimeTickCount = 0;
+	private int _lifetimePhysicsTickCount = 0;
+	private int _lifetimeLateTickCount = 0;
 
 	static private bool BuildPrologueChain(Act ofAct)
 	{
@@ -1023,7 +1023,7 @@ public class Act
 					return;
 				}
 
-				
+
 				// Break if prologue modified
 				if (_hasModPrologues)
 				{

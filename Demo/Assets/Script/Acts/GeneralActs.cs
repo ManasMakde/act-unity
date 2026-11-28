@@ -10,21 +10,22 @@ public class PerpetualAct : Act
     [HideInInspector] public bool toPerpetuate = true;
 
 
-    // Override Methods
-    protected override void Setup()
+    // Private Methods
+    private void Perpetuate()
     {
-        _canReperform = true;
         if (toPerpetuate)
         {
             PerformDeferred();
         }
     }
-    protected override void Exit()
+
+
+    // Override Methods
+    protected override void Setup()
     {
-        if (toPerpetuate)
-        {
-            PerformDeferred();
-        }
+        _canReperform = true;
+        Perpetuate();
+        OnPerformEnd += (Act a) => { Perpetuate(); };
     }
     protected override void UnblockSelf(Act byAct)
     {

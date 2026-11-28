@@ -33,6 +33,10 @@ public class BiterSpider : MonoBehaviour, IDamageable
     [SerializeField] DamageAct damageAct = new();
 
 
+    // Private
+    private bool _toUpdateAnimation = false;
+
+
     // Interface Methods
     public void TakeDamage(float amount)
     {
@@ -73,6 +77,16 @@ public class BiterSpider : MonoBehaviour, IDamageable
 
 
     // Override Properties
+    void Update()
+    {
+        if (!_toUpdateAnimation)
+        {
+            return;
+        }
+
+        _toUpdateAnimation = false;
+        UpdateAnimation();
+    }
     void Start()
     {
         // Get Player
@@ -97,7 +111,7 @@ public class BiterSpider : MonoBehaviour, IDamageable
 
         // Setup Acts
         theater = GetComponent<Theater>();
-        theater.OnActStatusChange += (Theater theater, Act act) => { UpdateAnimation(); };
+        theater.OnActStatusChange += (Theater theater, Act act) => { _toUpdateAnimation = true; };
 
         liveAct.prologue += (Act act) =>
         {

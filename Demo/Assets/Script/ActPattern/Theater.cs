@@ -160,22 +160,22 @@ public class Theater : MonoBehaviour
 
 
     // Private Properties
-    private HashSet<Act> _allActs = new();
-    private HashSet<Act> _performingActs = new();
+    [SerializeReference] private HashSet<Act> _allActs = new();
+    [SerializeReference] private HashSet<Act> _performingActs = new();
 
-    private List<Act> _performActs = new();
-    private List<Act> _retryActs = new();
-    private List<Act> _abortActs = new();
+    [SerializeReference] private List<Act> _performActs = new();
+    [SerializeReference] private List<Act> _retryActs = new();
+    [SerializeReference] private List<Act> _abortActs = new();
 
     private Dictionary<Act, Act.TickFlags> _performDeferActs = new();
     private Dictionary<Act, Act.TickFlags> _retryDeferActs = new();
     private Dictionary<Act, Act.TickFlags> _abortDeferActs = new();
     private HashSet<Act> _tickActs = new();
 
-    private List<Act> _performingDeferActs = new();
-    private List<Act> _retryingDeferActs = new();
-    private List<Act> _abortingDeferActs = new();
-    private List<Act> _tickingActs = new();
+    [SerializeReference] private List<Act> _performingDeferActs = new();
+    [SerializeReference] private List<Act> _retryingDeferActs = new();
+    [SerializeReference] private List<Act> _abortingDeferActs = new();
+    [SerializeReference] private List<Act> _tickingActs = new();
 
     private bool _isEnabled = true;
 
