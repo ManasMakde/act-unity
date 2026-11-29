@@ -345,7 +345,7 @@ Invoked whenever the act has been blocked/unblocked.
 If assigned, Then all acts returned by this function will be performed before this main act.  
 The return value of the function is a nested list.  
 The outer list are all the act groups to be performed in sequence.   
-The inner list are act groups which will all be performed in parallel.  
+The inner list are acts which will all be performed in parallel.  
 If `null` is anywhere in the return value then the main act will fail.  
 If `prologue` itself is `null` then prologuing is skipped.  
 If any of the prologue acts fail or are interrupted, then the main act itself will also fail or be interrupted.   
@@ -481,7 +481,7 @@ This method is used to initialize the act. Generally this will be called in [`Mo
 void Awake()
 {
     theater = GetComponent<Theater>();
-    myAct.OnPostEnter += (Act act) =>
+    myAct.OnPreEnter += (Act act) =>
     {
         Debug.Log("Before Entering");
     };
@@ -547,7 +547,7 @@ Won't do anything if the act was not performing.
 
 
 ### <a id="performdeferred"></a> public void PerformDeferred([TickFlags](#tickflags) tickFlag = TickFlags.PhysicsTick)
-> **Note:** Requires a `Theater` to be assigned.
+> **Note:** Requires a `Theater` to be assigned & enabled.
 
 This will delay off the [`Perform()`](#perform) until the next tick. Useful to avoid infinite recursion when trying to reperform an act.
 
@@ -556,7 +556,7 @@ This will delay off the [`Perform()`](#perform) until the next tick. Useful to a
 
 
 ### <a id="retrydeferred"></a> public void RetryDeferred([TickFlags](#tickflags) tickFlag = TickFlags.PhysicsTick)
-> **Note:** Requires a `Theater` to be assigned.
+> **Note:** Requires a `Theater` to be assigned & enabled.
 
 This will delay off the [`Retry()`](#retry) until the next tick.
 
@@ -565,7 +565,7 @@ This will delay off the [`Retry()`](#retry) until the next tick.
 
 
 ### <a id="abortdeferred"></a> public void AbortDeferred([TickFlags](#tickflags) tickFlag = TickFlags.PhysicsTick)
-> **Note:** Requires a `Theater` to be assigned.
+> **Note:** Requires a `Theater` to be assigned & enabled.
 
 This will delay off the [`Abort()`](#abort) until the next tick.
 
@@ -776,7 +776,7 @@ Returns how many times [`LateTick()`](#latetick) has been invoked since the act 
 
 
 ### <a id="gettheater"></a> public Theater GetTheater()
-> **Note:** Requires a `Theater` to be assigned.
+> **Note:** Requires a `Theater` to be assigned & enabled.
 
 Returns the `Theater` the act belongs to. returns null if theater not assigned.
 
