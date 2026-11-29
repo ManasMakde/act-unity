@@ -747,7 +747,7 @@ Returns how many times [`LateTick()`](#latetick) has been invoked since [initial
 
 
 ### <a id="getlifetimeperformcount"></a> public int GetLifetimePerformCount()
-Returns how many times the act has performed since its existance. Never resets.
+Returns how many times the act has performed since its existence. Never resets.
 
 
 ---
