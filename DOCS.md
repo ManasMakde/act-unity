@@ -339,6 +339,28 @@ Invoked whenever the act has been blocked/unblocked.
 ---
 
 
+### <a id="condition"></a> public Func\<Act, bool\> condition
+`Default: null`  
+
+Used when overriding [`CanPerform()`](#canperform) isn't sufficient and an additional external condition is required.  
+```csharp
+void FixedUpdate()
+{
+    jumpAct.Perform();
+}
+void Awake()
+{
+    jumpAct.condition = (Act act) => {
+        return Input.GetKeyDown(KeyCode.Space);  // Only jump when spacebar is pressed
+    };
+    jumpAct.Init("Jump Act", theater);
+}
+```
+
+
+---
+
+
 ### <a id="prologue"></a> public Func\<Act, List\<List\<Act\>\>\> prologue  
 `Default: null`
 
@@ -405,28 +427,6 @@ void Awake()
         return new() { { walkAct, Act.BlockType.Persistent } };  // Walking is blocked while player is taking damage
     };
     damagedAct.Init("Damaged Act", theater);
-}
-```
-
-
----
-
-
-### <a id="condition"></a> public Func\<Act, bool\> condition
-`Default: null`  
-
-Used when overriding [`CanPerform()`](#canperform) isn't sufficient and an additional external condition is required.  
-```csharp
-void FixedUpdate()
-{
-    jumpAct.Perform();
-}
-void Awake()
-{
-    jumpAct.condition = (Act act) => {
-        return Input.GetKeyDown(KeyCode.Space);  // Only jump when spacebar is pressed
-    };
-    jumpAct.Init("Jump Act", theater);
 }
 ```
 
